@@ -101,7 +101,8 @@ for i, hex in ipairs( { "9d9d9d", "ffffff", "1eff00", "0070dd", "a335ee", "ff800
 end
 
 time, format, random, tinsert = os.time, string.format, math.random, table.insert
-function GetAddOnMetadata() return "4.9.0" end
+function GetAddOnMetadata( name ) return name == "RollFor-TC" and "4.9.0" or nil end
+function IsAddOnLoaded( name ) return name == "RollFor" and original_loaded or false end
 function GetCVar( name ) return name == "gxResolution" and "1920x1080" or "1" end
 function GetNumRaidMembers() return 2 end
 function GetNumPartyMembers() return 0 end
@@ -186,7 +187,7 @@ local function login( player, config )
   RollFor = nil
   RollForDb, RollForCharDb = nil, { config = config }
 
-  for line in io.lines( "RollFor.toc" ) do
+  for line in io.lines( "RollFor-TC.toc" ) do
     line = string.gsub( string.gsub( line, "\r", "" ), "\\", "/" )
     if string.find( line, "^src/.*%.lua$" ) or line == "main.lua" then
       if line == "main.lua" then
@@ -630,6 +631,28 @@ test( "testing the roll window never rolls", function()
   eq( popup.item_link, link( 2 ), "a real roll isn't replaced" )
   click( "MSRoll" )
   eq( rolled[ 1 ], "1-100", "real again" )
+end )
+
+test( "the original RollFor is left alone", function()
+  original_loaded = true
+  event_frame = nil
+  SlashCmdList.RFTEST = nil
+  pcall( login, ROGUE ) -- Without the addon there's no event frame to log in with.
+  original_loaded = false
+  eq( event_frame, nil )
+  eq( SlashCmdList.RFTEST, nil )
+end )
+
+test( "the addon refers to its own folder", function()
+  for line in io.lines( "RollFor-TC.toc" ) do
+    local path = string.gsub( string.gsub( line, "\r", "" ), "\\", "/" )
+    if string.find( path, "^src/.*%.lua$" ) then
+      for text in io.lines( path ) do
+        local folder = string.match( text, "AddOns\\+([^\\]+)" )
+        if folder then eq( folder, "RollFor-TC", path ) end
+      end
+    end
+  end
 end )
 
 test( "the Player tab opens", function()

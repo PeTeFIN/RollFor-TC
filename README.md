@@ -1,5 +1,15 @@
-# RollFor
+# RollFor-TC
 A World of Warcraft (1.12.1 and 2.5.2) addon that manages rolling for items.  
+
+## Installation
+Put the addon in `Interface/AddOns/RollFor-TC`. If you downloaded a zip from GitHub, the folder has the branch name
+at the end (e.g. `RollFor-TC-main`), so rename it to `RollFor-TC`.
+
+Disable or remove the original `RollFor`, because they can't run together. To keep your settings, close the game and rename
+`RollFor.lua` to `RollFor-TC.lua` in `WTF/Account/<account>/SavedVariables` and in the `SavedVariables` folder of
+each character.
+
+It still works together with raid members who use the original RollFor.
 
 ## Player mode
 You don't have to be the master looter to use RollFor. When a roll starts, a window pops up with

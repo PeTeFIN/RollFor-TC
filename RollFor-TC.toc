@@ -1,5 +1,5 @@
 ## Interface: 11200
-## Title: RollFor
+## Title: RollFor-TC
 ## Author: Obszczymucha
 ## Version: 4.9.0
 ## Notes: An automated item roller with soft ressing support via raidres.fly.dev.

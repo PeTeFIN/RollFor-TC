@@ -88,7 +88,7 @@ function M.new( api, db, manage_softres_fn, winners_popup_fn, options_popup_fn, 
 
       if not self.dragging then
         api().GameTooltip:SetOwner( self, "ANCHOR_LEFT" )
-        api().GameTooltip:SetText( blue( "RollFor" ) )
+        api().GameTooltip:SetText( blue( "RollFor-TC" ) )
 
         api().GameTooltip:AddLine( " " )
         api().GameTooltip:AddLine( string.format( "%s - %s", hl( "/htr" ), white( "show how to roll" ) ) )
@@ -283,7 +283,7 @@ function M.new( api, db, manage_softres_fn, winners_popup_fn, options_popup_fn, 
   end
 
   local function set_icon( color )
-    frame.icon:SetTexture( string.format( "Interface\\AddOns\\RollFor\\assets\\icon-%s.tga", string.lower( color ) ) )
+    frame.icon:SetTexture( string.format( "Interface\\AddOns\\RollFor-TC\\assets\\icon-%s.tga", string.lower( color ) ) )
     icon_color = color
   end
 

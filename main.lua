@@ -1,6 +1,17 @@
 RollFor = RollFor or {}
 local m = RollFor
 
+-- The original RollFor uses the same names for everything, so they can't run together. It loads first, so let it run alone.
+if m.api.IsAddOnLoaded( "RollFor" ) then
+  local frame = m.api.CreateFrame( "Frame" )
+  frame:RegisterEvent( "PLAYER_LOGIN" )
+  frame:SetScript( "OnEvent", function()
+    m.err( "RollFor-TC is off because the RollFor addon is also enabled. Disable RollFor and type /reload to use RollFor-TC." )
+  end )
+
+  return
+end
+
 ---@diagnostic disable-next-line: undefined-global
 local lib_stub = LibStub
 local version = m.get_addon_version()
