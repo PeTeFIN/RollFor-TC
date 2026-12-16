@@ -130,8 +130,9 @@ function M.new( chat, players, item, item_count, on_rolling_finished, roll_type,
       return
     end
 
-    if actual_roll_type ~= roll_type and not (actual_roll_type == RollType.MainSpec and roll_type == RollType.SoftRes) then
-      local roll_threshold_str = config.roll_threshold( roll_type ).str
+    -- Ties are rolled with 1-100, whatever was tied. The range of the tied roll is accepted too.
+    if actual_roll_type ~= roll_type and actual_roll_type ~= RollType.MainSpec then
+      local roll_threshold_str = config.roll_threshold( RollType.MainSpec ).str
       chat.info( m.msg.invalid_roll( player.name, player.class, roll_threshold_str, roll ) )
       return
     end

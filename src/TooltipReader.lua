@@ -18,6 +18,7 @@ end
 ---@class TooltipReader
 ---@field get_slot_bind_type fun( slot: number ): BindType
 ---@field get_slot_classes fun( slot: number ): table<number, PlayerClass>|nil
+---@field get_item_lines fun( item_id: number ): TooltipLine[]
 
 ---@param api table
 function M.new( api )
@@ -90,10 +91,45 @@ function M.new( api )
     return get_item_classes_from_tooltip()
   end
 
+  --- The game shows unmet requirements in red.
+  local function is_red( font_string )
+    local r, g, b = font_string:GetTextColor()
+    return r > 0.9 and g < 0.2 and b < 0.2
+  end
+
+  --- Returns an empty table if the game doesn't know the item yet. In that case the game asks the server for it.
+  ---@param item_id number
+  ---@return TooltipLine[]
+  local function get_item_lines( item_id )
+    ensure_frame()
+
+    m_frame:SetOwner( m.api.WorldFrame, "ANCHOR_NONE" )
+    m_frame:ClearLines()
+    m_frame:SetHyperlink( string.format( "item:%d:0:0:0", item_id ) )
+
+    local result = {}
+
+    for i = 1, m_frame:NumLines() do
+      local left = _G[ "RollForTooltipFrameTextLeft" .. i ]
+      local right = _G[ "RollForTooltipFrameTextRight" .. i ]
+      local left_text = left:GetText()
+      local right_text = right:IsShown() and right:GetText() or nil -- Hidden ones keep the text of the previous item.
+
+      table.insert( result, {
+        left = left_text,
+        right = right_text,
+        red = left_text and is_red( left ) or right_text and is_red( right ) or false
+      } )
+    end
+
+    return result
+  end
+
   ---@type TooltipReader
   return {
     get_slot_bind_type = get_slot_bind_type,
-    get_slot_classes = get_slot_classes
+    get_slot_classes = get_slot_classes,
+    get_item_lines = get_item_lines
   }
 end
 

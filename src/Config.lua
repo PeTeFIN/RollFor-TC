@@ -72,7 +72,17 @@ function M.new( db, event_bus )
     if db.plus_one_prompt == nil then db.plus_one_prompt = false end
     if db.auto_loot_announce == nil then db.auto_loot_announce = true end
     if db.loot_frame_cursor == nil then db.loot_frame_cursor = false end
-    if db.client_show_roll_popup == nil then db.client_show_roll_popup = "Off" end
+    if db.client_show_roll_popup == nil then db.client_show_roll_popup = "Eligible" end
+    if not db.client_player_mode_introduced then
+      -- "Off" used to be the default, so nearly everyone has it saved.
+      if db.client_show_roll_popup == "Off" then
+        db.client_show_roll_popup = "Eligible"
+        info( string.format( "The roll window for raiders is now enabled. Type %s to disable it.", hl( "/rf config client show-roll off" ) ) )
+      end
+      db.client_player_mode_introduced = true
+    end
+    if db.client_role_filter == nil then db.client_role_filter = m.PlayerRole.class_role( m.api ) end
+    if db.client_main_spec == nil then db.client_main_spec = "Auto" end
     if db.client_auto_hide_popup == nil then db.client_auto_hide_popup = false end
     if db.quick_award_ctrl == nil then db.quick_award_ctrl = "Disabled" end
     if not db.award_filter then
@@ -160,13 +170,23 @@ function M.new( db, event_bus )
     m.print( string.format( "For more info, type: %s", hl( "/rf config help" ) ) )
   end
 
-  local function print_client_roll()
-    info( string.format( "Show roll popup: %s", hl( db.client_show_roll_popup ) ) )
+  -- Client settings with a fixed set of values.
+  local client_choices = {
+    { key = "client_show_roll_popup", cmd = "show-roll", display = "Show roll popup", help = "set when to show roll popup",
+      values = { "Off", "Eligible", "Wishlist", "Always" } },
+    { key = "client_role_filter", cmd = "filter", display = "Show items for", help = "set which items to show",
+      values = { "Melee", "Caster", "Hybrid" } },
+    { key = "client_main_spec", cmd = "main-spec", display = "Main spec", help = "set which items you can roll MS for",
+      values = { "Auto", "Melee", "Caster", "Hybrid" } }
+  }
+
+  local function print_client_choice( choice )
+    info( string.format( "%s: %s", choice.display, hl( db[ choice.key ] ) ) )
   end
 
   local function print_client_settings()
     print_header( "RollFor Client Configuration" )
-    print_client_roll()
+    for _, choice in ipairs( client_choices ) do print_client_choice( choice ) end
 
     for toggle_key, setting in pairs( toggles ) do
       if not setting.hidden and setting.client then
@@ -183,7 +203,10 @@ function M.new( db, event_bus )
 
     print_header( "RollFor Client Configuration Help" )
     m.print( string.format( "%s - show configuration", rfc() ) )
-    m.print( string.format( "%s %s - set when to show roll popup", rfc( "show-roll" ), v( "Off|Always|Eligible" ) ) )
+
+    for _, choice in ipairs( client_choices ) do
+      m.print( string.format( "%s %s - %s", rfc( choice.cmd ), v( table.concat( choice.values, "|" ) ), choice.help ) )
+    end
 
     for _, setting in pairs( toggles ) do
       if not setting.hidden and setting.client then
@@ -278,17 +301,27 @@ function M.new( db, event_bus )
     info( string.format( "Usage: %s <threshold>", hl( "/rf config tmog" ) ) )
   end
 
-  local function configure_client_roll( args )
-    for value in string.gmatch( args, "config client show%-roll (%a+)" ) do
-      if ({ off = true, always = true, eligible = true })[ string.lower( value ) ] then
-        db.client_show_roll_popup = string.upper( string.sub( value, 1, 1 ) ) .. string.lower( string.sub( value, 2 ) )
-        print_client_roll()
-        return
+  --- Returns false if the command isn't about any of the choices.
+  local function configure_client_choice( args )
+    local cmd, value = string.match( args, "^config client ([%a%-]+)%s*(%a*)$" )
+
+    for _, choice in ipairs( client_choices ) do
+      if choice.cmd == cmd then
+        for _, allowed_value in ipairs( choice.values ) do
+          if string.lower( allowed_value ) == string.lower( value ) then
+            db[ choice.key ] = allowed_value
+            print_client_choice( choice )
+            return true
+          end
+        end
+
+        print_client_choice( choice )
+        info( string.format( "Usage: %s <%s>", hl( "/rf config client " .. cmd ), table.concat( choice.values, "|" ) ) )
+        return true
       end
     end
 
-    print_client_roll()
-    info( string.format( "Usage: %s <Off|Always|Eligible>", hl( "/rf config client show-roll" ) ) )
+    return false
   end
 
   local function print_help()
@@ -366,10 +399,7 @@ function M.new( db, event_bus )
       return
     end
 
-    if string.find( args, "^config client show%-roll" ) then
-      configure_client_roll( args )
-      return
-    end
+    if configure_client_choice( args ) then return end
 
     for toggle_key, setting in pairs( toggles ) do
       if args == string.format( "config client %s", setting.cmd ) and setting.client then
@@ -508,6 +538,8 @@ function M.new( db, event_bus )
     master_loot_frame_rows = get( "master_loot_frame_rows" ),
     configure_master_loot_frame_rows = configure_master_loot_frame_rows,
     client_show_roll_popup = get( "client_show_roll_popup" ),
+    client_role_filter = get( "client_role_filter" ),
+    client_main_spec = get( "client_main_spec" ),
     client_auto_hide_popup = get( "client_auto_hide_popup" ),
     enable_client_roll_popup = enable_client_roll_popup,
     award_filter = get( "award_filter" ),

@@ -38,11 +38,16 @@ function M.handle_events( main )
       main.new_group_event.on_group_changed()
     elseif event == "CHAT_MSG_PARTY" then
       main.roll_for_ad.on_chat_msg_party( arg1, arg2 )
+      main.chat_roll_source.on_chat_message( arg1, arg2 )
       -- main.on_chat_msg_system( arg1, arg2, arg3, arg4, arg5 )
     elseif event == "CHAT_MSG_RAID" then
       main.roll_for_ad.on_chat_msg_raid( arg1, arg2 )
+      main.chat_roll_source.on_chat_message( arg1, arg2 )
     elseif event == "CHAT_MSG_RAID_LEADER" then
       main.roll_for_ad.on_chat_msg_raid( arg1, arg2 )
+      main.chat_roll_source.on_chat_message( arg1, arg2 )
+    elseif event == "CHAT_MSG_RAID_WARNING" then
+      main.chat_roll_source.on_chat_message( arg1, arg2 )
     elseif event == "CHAT_MSG_WHISPER_INFORM" then
       main.roll_for_ad.on_chat_msg_whisper_inform( arg1, arg2 )
     elseif event == "CHAT_MSG_SYSTEM" then
@@ -95,6 +100,7 @@ function M.handle_events( main )
   frame:RegisterEvent( "CHAT_MSG_PARTY" )
   frame:RegisterEvent( "CHAT_MSG_RAID" )
   frame:RegisterEvent( "CHAT_MSG_RAID_LEADER" )
+  frame:RegisterEvent( "CHAT_MSG_RAID_WARNING" )
   frame:RegisterEvent( "CHAT_MSG_WHISPER_INFORM" )
   frame:RegisterEvent( "OPEN_MASTER_LOOT_LIST" )
   frame:RegisterEvent( "TRADE_SHOW" )

@@ -1,6 +1,56 @@
 # RollFor
 A World of Warcraft (1.12.1 and 2.5.2) addon that manages rolling for items.  
 
+## Player mode
+You don't have to be the master looter to use RollFor. When a roll starts, a window pops up with
+the rolls that make sense for you:
+
+| Button        | Rolls          | Shows when                                                            |
+|---------------|----------------|-----------------------------------------------------------------------|
+| **SR ROLL**   | `/random 1-100` | You soft-reserved the item                                            |
+| **MS ROLL**   | `/random 1-100` | You can use the item and it fits your main spec                       |
+| **OS ROLL**   | `/random 1-99`  | You can use the item                                                  |
+| **TMOG ROLL** | `/random 1-98`  | You can equip the item and it has a look (no rings, necks or trinkets) |
+
+If the master looter uses other roll ranges, the buttons use those.
+The window also works with a master looter who uses the original RollFor, by reading the raid chat.
+
+**When to show the window:** `/rf config client show-roll <Off|Eligible|Wishlist|Always>`
+ * `Eligible` - your soft-reserves and the items you can use (default)
+ * `Wishlist` - only your soft-reserves and the items on your wishlist
+ * `Always` - every roll, also if you can't roll
+
+**Which items to show:** `/rf config client filter <Melee|Caster|Hybrid>`
+ * `Melee` - hides items with spell damage or healing
+ * `Caster` - hides items with attack power and other physical stats
+ * `Hybrid` - shows both
+
+Recipes show if you have the profession and don't know the recipe yet, also if your skill is still too low.
+The filter doesn't apply to them.
+
+Class books show for everyone: the class of the book can roll MS and OS, other classes only OS.
+They're hidden if you already know the spell.
+
+Items with both kinds of stats, or neither, always show. So do your soft-reserves and wishlisted items.
+
+**Main spec:** `/rf config client main-spec <Auto|Melee|Caster|Hybrid>` sets which items have the **MS ROLL** button.
+`Auto` uses the talent tree with the most points.
+
+**Wishlist:** `/rfwl` opens your wishlist. To add or remove an item, Alt-click its link in chat,
+type `/rfwl <item link>`, or enter its ID in the window (several at once work too). The wishlist is saved per character.
+
+`/rfwl import` or **Import from Atlas** in the window adds your wishlist from Atlas-CFM, Atlas-TW or AtlasLoot.
+The addon has to be enabled on the same character.
+
+**Testing items:** `/rftest <item links>` shows which classes and specs get the roll window for an item, with which
+buttons, and why it's hidden for the others. While the test window is open, click item links in chat to add them.
+**Show my roll window** shows the real window with your own settings, without rolling.
+What other classes can use follows the regular 1.12 rules. For your own class (marked with `*`) the game decides.
+
+Ties are always rolled with 1-100, also for offspec and transmog.
+
+All of these are also in the **Player** tab of the options (`/rfo`).
+
 ## New in this fork
 This version includes the following new features:
 * New option `/rf config auto-class-announce` Toggle replace normal roll message with classes for items that has class restrictions.
@@ -13,8 +63,8 @@ This version includes the following new features:
 * Tracks raid trades
 * New options GUI. Ctrl-click map icon or type `/rfo` to access.
 * Show roll popup for all group/raid members who have the addon installed when loot master starts a roll.
-   * Enable with `/rf config client show-roll Eligible` or `Always`
-   * `/rf config client` to view additional client options
+   * See [Player mode](#player-mode)
+   * `/rf config client` to view all client options
 
 ## Demo
 

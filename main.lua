@@ -138,6 +138,15 @@ local function create_components()
   ---@type TooltipReader
   M.tooltip_reader = m.TooltipReader.new( M.api() )
 
+  ---@type ItemInspector
+  M.item_inspector = m.ItemInspector.new( M.api(), M.ace_timer, M.tooltip_reader )
+
+  ---@type Wishlist
+  M.wishlist = m.Wishlist.new( M.api(), db( "wishlist" ) )
+
+  ---@type WishlistPopup
+  M.wishlist_popup = m.WishlistPopup.new( popup_builder(), M.item_inspector, M.wishlist, db( "wishlist_popup" ) )
+
   ---@type VersionBroadcast
   M.version_broadcast = m.VersionBroadcast.new( db( "version_broadcast" ), M.player_info, version.str )
 
@@ -318,7 +327,9 @@ local function create_components()
     M.group_roster,
     db( "options_popup" ),
     db( "config" ),
-    M.config
+    M.config,
+    M.wishlist_popup.toggle,
+    function() M.item_test_popup.toggle() end
   )
 
   -- TODO: Add type.
@@ -428,7 +439,22 @@ local function create_components()
     M.ace_timer,
     M.player_info,
     M.rolling_popup,
-    M.config
+    M.config,
+    M.item_inspector,
+    M.wishlist
+  )
+
+  ---@type ItemTestPopup
+  M.item_test_popup = m.ItemTestPopup.new( popup_builder(), M.item_inspector, M.client, db( "item_test_popup" ) )
+  m.Wishlist.hook_chat_links( M.api(), M.wishlist, M.item_test_popup.on_link_clicked )
+
+  ---@type ChatRollSource
+  M.chat_roll_source = m.ChatRollSource.new(
+    M.ace_timer,
+    M.player_info,
+    M.group_roster,
+    M.config,
+    M.client
   )
 
   M.sandbox = m.Sandbox.new()
@@ -595,6 +621,16 @@ local function on_softres_command( args )
   M.softres_gui.toggle()
 end
 
+local function on_wishlist_command( args )
+  if args == "" then
+    M.wishlist_popup.toggle()
+  elseif args == "import" then
+    M.wishlist.import()
+  elseif not M.wishlist.on_command( args ) then
+    info( string.format( "Usage: %s <item links or item IDs> or %s", hl( "/rfwl" ), hl( "/rfwl import" ) ) )
+  end
+end
+
 local function on_check_softres_command( args )
   if string.find( args, "^a" ) then
     local use_raid_warning = string.find( args, "w" ) and true or false
@@ -647,6 +683,7 @@ end
 
 function M.on_chat_msg_system( message )
   for player_name, roll, min, max in string.gmatch( message, "([^%s]+) rolls (%d+) %((%d+)%-(%d+)%)" ) do
+    M.chat_roll_source.on_roll( player_name, tonumber( roll ), tonumber( min ), tonumber( max ) )
     on_roll( player_name, tonumber( roll ), tonumber( min ), tonumber( max ) )
     return
   end
@@ -836,6 +873,12 @@ local function setup_slash_commands()
   M.api().SlashCmdList[ "RFW" ] = M.winners_popup.show
   SLASH_RFO1 = "/rfo"
   M.api().SlashCmdList[ "RFO" ] = M.options_popup.show
+
+  SLASH_RFWL1 = "/rfwl"
+  M.api().SlashCmdList[ "RFWL" ] = on_wishlist_command
+
+  SLASH_RFTEST1 = "/rftest"
+  M.api().SlashCmdList[ "RFTEST" ] = M.item_test_popup.on_command
 
   SLASH_RFT1 = "/rft"
   M.api().SlashCmdList[ "RFT" ] = M.sandbox.run

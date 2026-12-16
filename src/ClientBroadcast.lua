@@ -56,7 +56,7 @@ function M.new( roll_controller, softres, config )
 
     local tex = data.item.texture and string.gsub( data.item.texture, "Interface\\Icons\\", "" ) or ""
     local tmog_rolling_enabled = config.tmog_rolling_enabled() and (data.item.is_boss_loot or not config.auto_tmog() )
-    local softressing_players = softres.get( data.item.id )
+    local softressing_players = data.strategy_type == RS.SoftResRoll and softres.get( data.item.id ) or {}
     local sr_players = {}
     for _, player in ipairs( softressing_players ) do
       table.insert( sr_players, {

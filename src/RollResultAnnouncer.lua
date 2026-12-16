@@ -159,7 +159,6 @@ function M.new( chat, roll_controller, softres, config )
     local player_count = getn( iteration.rolls )
     if player_count == 0 then return end
 
-    local roll_type = iteration.rolls[ 1 ].roll_type
     local item, item_count, winners = data.item, data.item_count, data.winners
     local winner_count = getn( winners )
     local count = item_count - winner_count
@@ -173,7 +172,7 @@ function M.new( chat, roll_controller, softres, config )
       end )
 
     local top_rollers_str = m.prettify_table( player_names )
-    local roll_threshold_str = config.roll_threshold( roll_type ).str
+    local roll_threshold_str = config.roll_threshold( RT.MainSpec ).str
 
     chat.announce( string.format( "%s %s for %s%s now.%s", top_rollers_str, roll_threshold_str, prefix, item.link, suffix ) )
   end

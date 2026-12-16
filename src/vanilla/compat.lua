@@ -40,6 +40,30 @@ function M.get_item_quality_and_texture( api, item_id )
   return quality, texture
 end
 
+---@param api table
+---@param item_id ItemId
+---@return string -- E.g. "Armor" or "Recipe".
+function M.get_item_type( api, item_id )
+  local _, _, _, _, item_type = api.GetItemInfo( item_id )
+  return item_type
+end
+
+---@param api table
+---@param item_id ItemId
+---@return string -- E.g. "Two-Handed Swords" or "Plate".
+function M.get_item_sub_type( api, item_id )
+  local _, _, _, _, _, sub_type = api.GetItemInfo( item_id )
+  return sub_type
+end
+
+---@param api table
+---@param item_id ItemId
+---@return string -- E.g. "INVTYPE_CHEST" or an empty string if the item can't be equipped.
+function M.get_item_equip_loc( api, item_id )
+  local _, _, _, _, _, _, _, equip_loc = api.GetItemInfo( item_id )
+  return equip_loc
+end
+
 ---@param api CreateFrameApi
 ---@param parent Frame
 function M.create_loot_button( api, parent )

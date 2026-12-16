@@ -27,7 +27,9 @@ M.center_point = { point = "CENTER", relative_point = "CENTER", x = 0, y = 150 }
 ---@param db table
 ---@param config_db table
 ---@param config Config
-function M.new( popup_builder, awarded_loot, version_broadcast, event_bus, confirm_popup, group_roster, db, config_db, config )
+---@param toggle_wishlist fun()
+---@param toggle_item_test fun()
+function M.new( popup_builder, awarded_loot, version_broadcast, event_bus, confirm_popup, group_roster, db, config_db, config, toggle_wishlist, toggle_item_test )
   ---@type Frame
   local popup
   local frames = {}
@@ -145,6 +147,14 @@ function M.new( popup_builder, awarded_loot, version_broadcast, event_bus, confi
       this.changelog.content.parent = this.changelog
 
       local changelog = {
+        { ver = "4.9.0", text = "Add player mode: SR/MS/OS/TMOG roll window for raiders" },
+        { ver = "4.9.0", text = "Add Melee/Caster/Hybrid item filter" },
+        { ver = "4.9.0", text = "Add wishlist (/rfwl) with import from Atlas-CFM, Atlas-TW and AtlasLoot" },
+        { ver = "4.9.0", text = "Add item test (/rftest)" },
+        { ver = "4.9.0", text = "Recipes show if you have the profession and don't know them yet" },
+        { ver = "4.9.0", text = "Other classes can roll OS for class books" },
+        { ver = "4.9.0", text = "All ties are rolled with 1-100" },
+        { ver = "4.9.0", text = "Roll window also works with master looters using the original RollFor" },
         { ver = "4.8.1", text = "Add new MC bosses to boss list. Refactor keybindings" },
         { ver = "4.8.0", text = "Added +1 handling" },
         { ver = "4.7.13", text = "Add option to show player roles in rolling popup." },
@@ -355,15 +365,35 @@ function M.new( popup_builder, awarded_loot, version_broadcast, event_bus, confi
       end )
     end )
 
-    e.create_gui_entry( "Client", frames, function()
-      e.create_config( "Client settings", nil, "header" )
-      e.create_config( "Show roll popup", "client_show_roll_popup", "dropdown", "Select when to show the roll popup.", nil, {
-        { text = "Off",      value = "Off" },
-        { text = "Always",   value = "Always" },
-        { text = "Eligible", value = "Eligible" }
-      } )
+    e.create_gui_entry( "Player", frames, function()
+      e.create_config( "Player settings", nil, "header" )
+      e.create_config( "Show roll popup", "client_show_roll_popup", "dropdown",
+        "Eligible: your soft-reserves and items you can use.\nWishlist: only your soft-reserves and wishlist.\nAlways: every roll.", nil,
+        {
+          { text = "Off",      value = "Off" },
+          { text = "Eligible", value = "Eligible" },
+          { text = "Wishlist", value = "Wishlist" },
+          { text = "Always",   value = "Always" }
+        } )
+      e.create_config( "Show items for", "client_role_filter", "dropdown",
+        "Melee hides spell damage items, Caster hides attack power items, Hybrid shows both.\nSoft-reserves and wishlisted items always show.", nil,
+        {
+          { text = "Melee",  value = "Melee" },
+          { text = "Caster", value = "Caster" },
+          { text = "Hybrid", value = "Hybrid" }
+        } )
+      e.create_config( "Main spec", "client_main_spec", "dropdown",
+        "Items for your main spec have an MS button. Auto uses the talent tree with the most points.", nil,
+        {
+          { text = "Auto",   value = "Auto" },
+          { text = "Melee",  value = "Melee" },
+          { text = "Caster", value = "Caster" },
+          { text = "Hybrid", value = "Hybrid" }
+        } )
       e.create_config( "Auto roll on SR items", "client_auto_roll_sr", "checkbox", "Automatically roll on SR items." )
       e.create_config( "Hide popup when rolling is complete", "client_auto_hide_popup", "checkbox", "Automatically hide roll popup when rolling is completed." )
+      e.create_config( "Wishlist", nil, "button", "Open your wishlist.", toggle_wishlist )
+      e.create_config( "Test items", nil, "button", "See which classes and specs get the roll window for an item.", toggle_item_test )
       --      e.create_config( "Track awarded items", "client_track_awards", "checkbox", "Will track all awarded items so you can view them in winners popup." )
     end )
 

@@ -11,6 +11,7 @@ BINDING_HEADER_ROLLFOR = "RollFor"
 ---@field options_toggle fun()
 ---@field softres_toggle fun()
 ---@field winners_toggle fun( data: table)
+---@field wishlist_toggle fun()
 ---@field import fun()
 
 function M.new( main )
@@ -24,6 +25,10 @@ function M.new( main )
 
   local function winners_toggle()
     main.winners_popup.toggle()
+  end
+
+  local function wishlist_toggle()
+    main.wishlist_popup.toggle()
   end
 
   local function import( data )
@@ -55,6 +60,7 @@ function M.new( main )
     options_toggle = options_toggle,
     softres_toggle = softres_toggle,
     winners_toggle = winners_toggle,
+    wishlist_toggle = wishlist_toggle,
     import = import,
   }
 end

@@ -30,15 +30,20 @@ M.button_definitions = {
   [ "RaidRoll" ] = button_definition( "Raid roll", 90 ),
   [ "RaidRollAgain" ] = button_definition( "Raid roll again", 130 ),
   [ "Roll" ] = button_definition( "Roll", 60 ),
-  [ "MSRoll" ] = button_definition( "Roll MS", 70 ),
-  [ "OSRoll" ] = button_definition( "Roll OS", 70 ),
-  [ "TMOGRoll" ] = button_definition( "Roll TMOG", 70 )
+  [ "SRRoll" ] = button_definition( "SR ROLL", 80 ),
+  [ "MSRoll" ] = button_definition( "MS ROLL", 80 ),
+  [ "OSRoll" ] = button_definition( "OS ROLL", 80 ),
+  [ "TMOGRoll" ] = button_definition( "TMOG ROLL", 95 )
 }
 
 local top_padding = 11
 
 ---@alias RollingPopupButtonType
 ---| "Roll"
+---| "SRRoll"
+---| "MSRoll"
+---| "OSRoll"
+---| "TMOGRoll"
 ---| "AwardWinner"
 ---| "AwardOther"
 ---| "RaidRoll"
@@ -178,7 +183,7 @@ function M.new( config )
       if not button.should_display_callback or button.should_display_callback() then
         table.insert( content, {
           type = definition.type,
-          label = definition.label,
+          label = button.label or definition.label,
           width = definition.width,
           on_click = button.callback
         } )
@@ -255,6 +260,7 @@ function M.new( config )
   ---@field buttons RollingPopupButtonWithCallback[]
   ---@field strategy_type RollingStrategyType
   ---@field waiting_for_rolls boolean?
+  ---@field note string?
   ---@field type "Roll"
 
   ---@param data RollingPopupRollData
@@ -263,8 +269,12 @@ function M.new( config )
 
     add_item( content, data.item_link, data.item_tooltip_link, data.item_texture, data.item_count )
 
+    if data.note then add_text( content, data.note, top_padding ) end
+
     if not data.seconds_left and getn( data.rolls ) == 0 then
-      add_text( content, "Rolling finished. No one rolled.", top_padding )
+      if not data.waiting_for_rolls then
+        add_text( content, "Rolling finished. No one rolled.", top_padding )
+      end
     else
       add_rolls( content, data.rolls )
     end

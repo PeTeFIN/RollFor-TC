@@ -1,7 +1,7 @@
 ## Interface: 11200
 ## Title: RollFor
 ## Author: Obszczymucha
-## Version: 4.8.1
+## Version: 4.9.0
 ## Notes: An automated item roller with soft ressing support via raidres.fly.dev.
 ## SavedVariables: RollForDb
 ## SavedVariablesPerCharacter: RollForCharDb
@@ -20,6 +20,7 @@ src\Db.lua
 src\Types.lua
 src\Interface.lua
 src\WowApi.lua
+src\PlayerRole.lua
 src\Config.lua
 src\ItemUtils.lua
 src\EventFrame.lua
@@ -93,11 +94,20 @@ src\LootAwardCallback.lua
 src\LootFacadeListener.lua
 src\LootController.lua
 src\TooltipReader.lua
+src\ItemClassifier.lua
+src\Professions.lua
+src\ItemInspector.lua
+src\RollEligibility.lua
+src\Wishlist.lua
+src\WishlistPopup.lua
+src\ItemTest.lua
+src\ItemTestPopup.lua
 src\UiReloadPopup.lua
 src\Sandbox.lua
 src\ModernLootFrameSkin.lua
 src\OgLootFrameSkin.lua
 src\Client.lua
+src\ChatRollSource.lua
 src\ClientBroadcast.lua
 
 main.lua
